@@ -58,6 +58,8 @@ import com.example.camera.ui.components.VideoAdjustmentsPanel
 import com.example.camera.ui.components.VideoAdjustmentsViewfinderOverlay
 import com.example.camera.viewmodel.CameraViewModel
 
+private const val IOS26_USE_IOS_UI = true
+
 @Composable
 fun CameraScreen(
     viewModel: CameraViewModel,
@@ -579,6 +581,7 @@ fun CameraScreen(
             }
         )
 
+        if (!IOS26_USE_IOS_UI) {
         // 2. Top Controls
         TopControlBar(
             cameraMode = cameraMode,
@@ -1157,6 +1160,10 @@ fun CameraScreen(
                 },
                 modifier = Modifier.fillMaxSize()
             )
+        }
+        }
+        if (IOS26_USE_IOS_UI) {
+            com.example.camera.ui.ios26.IosCameraChrome(viewModel = viewModel)
         }
 
         }
