@@ -97,7 +97,6 @@ fun IosCameraChrome(
         state.nightExtAvailable = false
         state.bokehExtAvailable = false
         state.eisActive = actualEis
-        state.eisCapped = false
         state.actionOn = false
         state.lensAutoSwitchEnabled = instantSwitch.isAutoSwitchToUltraWide
         state.lensTransitionAnimationEnabled = instantSwitch.isLensSwitchOverlapAnimationEnabled
