@@ -518,6 +518,7 @@ fun CameraScreen(
             modifier = Modifier.fillMaxSize()
         )
 
+        if (!IOS26_USE_IOS_UI) {
         // Fast Shutter Live Frame Counter Overlay (Exact center of Viewfinder)
         FastShutterLiveCounter(
             visible = isUltraFastShutterEnabled && isFastShutterHolding && cameraMode == CameraMode.PHOTO,
@@ -581,7 +582,6 @@ fun CameraScreen(
             }
         )
 
-        if (!IOS26_USE_IOS_UI) {
         // 2. Top Controls
         TopControlBar(
             cameraMode = cameraMode,
