@@ -385,11 +385,8 @@ class CameraState(context: Context) {
     }
 
     /** Raw zoom ceiling before the dial-minimum clamp (no quickStops dependency). */
-    private fun computedMaxZoom(): Float {
-        var m = currentSessionRatio * sessionMaxZoom
-        if (caps.backSessions.any { it.ratio > 1.3f }) m = maxOf(m, 40f)
-        return minOf(40f, m)
-    }
+    private fun computedMaxZoom(): Float =
+        sessionMaxZoom.coerceIn(1f, 40f)
 
     /**
      * Absolute ratio of the ultra-wide stop: the physical ultra-wide
@@ -449,11 +446,7 @@ class CameraState(context: Context) {
      *  HAL-clamp caveat is stated in the audit report. Front camera keeps
      *  the device's real maximum. */
     val dialMax: Float
-        get() = if (facingFront) {
-            computedMaxZoom().coerceAtLeast(dialMin + 1f)
-        } else {
-            40f.coerceAtLeast(dialMin + 1f)
-        }
+        get() = computedMaxZoom().coerceAtLeast(dialMin + 1f)
 
     val currentEqMm: Int
         get() = if (caps.baseEqMm > 0f) (zoomRatio * caps.baseEqMm).roundToInt() else 0
