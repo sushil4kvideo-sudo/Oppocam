@@ -115,7 +115,7 @@ fun IosCameraChrome(
         } else {
             withContext(Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+                    context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) }
                 }.getOrNull()
             }
         }
@@ -216,7 +216,18 @@ fun IosCameraChrome(
         if (state.settingsOpen) {
             IosCameraSettingsScreen(
                 state = state,
-                onBack = { state.settingsOpen = false }
+                onBack = { state.settingsOpen = false },
+                onGridChanged = { enabled ->
+                    viewModel.setGridType(if (enabled) GridType.THIRDS else GridType.NONE)
+                },
+                onLensAutoSwitchChanged = { viewModel.setAutoSwitchToUltraWide(it) },
+                onLensTransitionAnimationChanged = { viewModel.setLensSwitchOverlapAnimationEnabled(it) },
+                onPreferredUltraWideCameraSelected = { cameraId ->
+                    val lens = cameraId?.let { id ->
+                        viewModel.engine.availableLenses.value.firstOrNull { it.cameraId == id }
+                    }
+                    if (lens != null) viewModel.selectLens(lens) else viewModel.switchToMainInstant()
+                }
             )
         }
     }
