@@ -39,7 +39,14 @@ private val SettingsCard = Color(0xFF1C1C1F)
  * links and licensing — opened from the control sheet, per product spec.
  */
 @Composable
-fun IosCameraSettingsScreen(state: CameraState, onBack: () -> Unit) {
+fun IosCameraSettingsScreen(
+    state: CameraState,
+    onBack: () -> Unit,
+    onGridChanged: (Boolean) -> Unit = {},
+    onLensAutoSwitchChanged: (Boolean) -> Unit = {},
+    onLensTransitionAnimationChanged: (Boolean) -> Unit = {},
+    onPreferredUltraWideCameraSelected: (String?) -> Unit = {}
+) {
     val context = LocalContext.current
     val versionName = remember {
         try {
@@ -110,6 +117,7 @@ fun IosCameraSettingsScreen(state: CameraState, onBack: () -> Unit) {
                         onCheckedChange = {
                             state.gridOn = it
                             state.persistAll()
+                            onGridChanged(it)
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
@@ -139,16 +147,18 @@ fun IosCameraSettingsScreen(state: CameraState, onBack: () -> Unit) {
                         onCheckedChange = {
                             state.lensAutoSwitchEnabled = it
                             state.persistAll()
+                            onLensAutoSwitchChanged(it)
                         }
                     )
                     SettingsDivider()
                     LensSettingToggleRow(
                         title = "Lens transition animation",
-                        description = "Use a short viewfinder fade when CameraX changes to another camera stream.",
+                        description = "Use Oppocam's short transition when switching between camera feeds.",
                         checked = state.lensTransitionAnimationEnabled,
                         onCheckedChange = {
                             state.lensTransitionAnimationEnabled = it
                             state.persistAll()
+                            onLensTransitionAnimationChanged(it)
                         }
                     )
                     SettingsDivider()
@@ -169,6 +179,7 @@ fun IosCameraSettingsScreen(state: CameraState, onBack: () -> Unit) {
                                 selected = state.preferredUltraWideCameraId == null
                             ) {
                                 state.savePreferredUltraWideCameraId(null)
+                                onPreferredUltraWideCameraSelected(null)
                             }
                             state.caps.backSessions
                                 .filter { it.kind == LensKind.ULTRA_WIDE && it.cameraId != null }
@@ -179,6 +190,7 @@ fun IosCameraSettingsScreen(state: CameraState, onBack: () -> Unit) {
                                         selected = state.preferredUltraWideCameraId == lens.cameraId
                                     ) {
                                         state.savePreferredUltraWideCameraId(lens.cameraId)
+                                        onPreferredUltraWideCameraSelected(lens.cameraId)
                                     }
                                 }
                         }
