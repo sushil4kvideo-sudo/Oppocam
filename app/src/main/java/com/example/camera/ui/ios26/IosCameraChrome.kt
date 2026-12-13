@@ -129,8 +129,7 @@ fun IosCameraChrome(
         }
     }
 
-    val actions = remember(viewModel, context) {
-        CameraActions(
+    val actions = CameraActions(
             onModeSelect = { mode ->
                 state.mode = mode
                 when (mode) {
@@ -208,8 +207,7 @@ fun IosCameraChrome(
             },
             onThumbnailTap = { viewModel.openGallery(context) },
             onPanoCancel = {}
-        )
-    }
+    )
 
     Box(modifier.fillMaxSize()) {
         Controls26(state = state, actions = actions)
