@@ -98,6 +98,43 @@ internal fun bottomStripHeightDp(state: CameraState): Float =
         state.mode == CamMode.PORTRAIT && state.sheet == SheetKind.NONE
     ) PORTRAIT_BAR_HEIGHT_DP else 0f
 
+
+/** Minimum black band kept above letterboxed previews for the top glass controls. */
+internal const val TOP_BAND_MIN_DP = 76f
+
+/** Panorama guide geometry retained from the original iOS camera UI. */
+internal const val PANO_STEP_DEG = 8f
+internal const val PANO_TARGET_DEG = 140f
+
+/**
+ * Returns the visible preview size inside the preview region. Photo-family
+ * modes keep a black top band unless the user expands the preview; video
+ * remains full-bleed.
+ */
+internal fun previewAreaDp(
+    aspect: PhotoAspect,
+    filled: Boolean,
+    letterboxedMode: Boolean,
+    screenW: Float,
+    screenH: Float
+): Pair<Float, Float> {
+    if (!letterboxedMode || filled) return screenW to screenH
+
+    val ratio = when (aspect) {
+        PhotoAspect.RATIO_4_3 -> 4f / 3f
+        PhotoAspect.SQUARE -> 1f
+        PhotoAspect.RATIO_16_9 -> 16f / 9f
+    }
+
+    var width = screenW
+    var height = screenW * ratio
+    if (height > screenH - TOP_BAND_MIN_DP) {
+        height = (screenH - TOP_BAND_MIN_DP).coerceAtLeast(1f)
+        width = height / ratio
+    }
+    return width to height
+}
+
 /** Height of the top pills (40dp touch boxes + 1dp glass padding ×2). */
 private val TOP_PILL_HEIGHT_DP = 42.dp
 
